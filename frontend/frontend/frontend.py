@@ -1,8 +1,11 @@
 import reflex as rx
 import httpx
+import os
 from typing import List, Dict
 
-API_URL = "http://backend:8000"
+# URL del backend (Docker o local)
+API_URL = os.getenv("API_URL", "http://backend:8000")
+
 
 class State(rx.State):
     metodo: str = "biseccion"
@@ -24,10 +27,17 @@ class State(rx.State):
         self.metodo = metodo
         self.menu_abierto = False
 
-    def set_a_val(self, v): self.a_val = v
-    def set_b_val(self, v): self.b_val = v
-    def set_x0(self, v): self.x0 = v
-    def set_x1(self, v): self.x1 = v
+    def set_a_val(self, v):
+        self.a_val = v
+
+    def set_b_val(self, v):
+        self.b_val = v
+
+    def set_x0(self, v):
+        self.x0 = v
+
+    def set_x1(self, v):
+        self.x1 = v
 
     def calcular(self):
         with httpx.Client() as client:
@@ -50,9 +60,7 @@ class State(rx.State):
                 self.resultado = data["error"]
                 self.iteraciones = []
             else:
-                self.resultado = (
-                    f"Raíz aproximada: {data['resultado_final']['raiz']}"
-                )
+                self.resultado = f"Raíz aproximada: {data['resultado_final']['raiz']}"
                 self.iteraciones = data["iteraciones"]
 
 
@@ -70,12 +78,7 @@ def boton_verde(texto, **kwargs):
 
 def campo(label, value, setter):
     return rx.vstack(
-        rx.text(
-            label,
-            color="white",
-            font_size="18px",
-            font_weight="bold"
-        ),
+        rx.text(label, color="white", font_size="18px", font_weight="bold"),
         rx.input(
             value=value,
             on_change=setter,
@@ -146,7 +149,6 @@ def tabla_secante():
 
 def index():
     return rx.box(
-
         rx.image(
             src="/logo.png",
             position="absolute",
@@ -157,7 +159,6 @@ def index():
         ),
 
         rx.vstack(
-
             rx.box(
                 rx.heading(
                     "MÉTODOS NUMÉRICOS",
@@ -171,7 +172,6 @@ def index():
                 padding="20px"
             ),
 
-            # MENU CENTRADO
             rx.center(
                 rx.box(
                     boton_verde("Menú", on_click=State.toggle_menu),
@@ -195,7 +195,6 @@ def index():
             ),
 
             rx.hstack(
-
                 rx.box(
                     rx.vstack(
                         rx.heading(
@@ -206,27 +205,6 @@ def index():
                             ),
                             color="white",
                             font_size="32px"
-                        ),
-
-                        rx.box(
-                            rx.vstack(
-                                rx.heading(
-                                    "Aplicación del método de bisección",
-                                    color="white",
-                                    font_size="24px"
-                                ),
-                                rx.text(
-                                    "El método de bisección es un método numérico "
-                                    "para encontrar raíces de funciones continuas "
-                                    "dentro de un intervalo [a,b].",
-                                    color="white",
-                                    font_size="18px"
-                                ),
-                            ),
-                            bg="rgba(0,80,50,0.6)",
-                            padding="20px",
-                            border_radius="12px",
-                            width="100%"
                         ),
 
                         rx.cond(
@@ -247,8 +225,7 @@ def index():
                             rx.text(
                                 State.resultado,
                                 font_size="22px",
-                                font_weight="bold",
-                                text_align="center"
+                                font_weight="bold"
                             ),
                             bg="white",
                             padding="20px",
@@ -270,10 +247,8 @@ def index():
                         rx.heading(
                             "Tabla de Iteraciones",
                             font_size="34px",
-                            text_align="center",
-                            width="100%"
+                            text_align="center"
                         ),
-
                         rx.cond(
                             State.metodo == "biseccion",
                             tabla_biseccion(),
@@ -283,19 +258,16 @@ def index():
                     width="58%",
                     padding="20px"
                 ),
-
                 width="100%",
                 spacing="5"
             ),
-
             width="100%"
         ),
 
         background_image="url('/fondo.png')",
         background_size="cover",
         min_height="100vh",
-        padding="20px",
-        position="relative"
+        padding="20px"
     )
 
 

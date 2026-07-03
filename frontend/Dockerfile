@@ -6,5 +6,6 @@ COPY . .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-CMD ["reflex", "run", "--env", "prod", "--backend-host", "0.0.0.0"]
+EXPOSE 3000
 
+CMD ["reflex", "run", "--env", "prod", "--frontend-port", "3000", "--backend-host", "0.0.0.0"]
